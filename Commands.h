@@ -1,0 +1,231 @@
+#ifndef SMASH_COMMAND_H_
+#define SMASH_COMMAND_H_
+
+#include <vector>
+
+#define COMMAND_ARGS_MAX_LENGTH (200)
+#define COMMAND_MAX_ARGS (20)
+#define COMMAND_LINE_MAX_CHARACTERS 80
+
+#define STDIN 0
+#define STDOUT 1
+#define STDERR 2
+#define PIPE_READ 0
+#define PIPE_WRITE 1
+
+class Command {
+// TODO: Add your data members
+public:
+    char command_line[COMMAND_LINE_MAX_CHARACTERS];
+    Command(const char* cmd_line);
+    virtual ~Command() = default;
+    virtual void execute() = 0;
+    //virtual void prepare();
+    //virtual void cleanup();
+    // TODO: Add your extra methods if needed
+};
+
+class Command;
+class BuiltInCommand : public Command {
+public:
+    BuiltInCommand(const char* cmd_line);
+    virtual ~BuiltInCommand() {}
+};
+
+class Command;
+class ExternalCommand : public Command {
+public:
+    ExternalCommand(const char* cmd_line);
+    virtual ~ExternalCommand() {}
+    void execute() override;
+};
+class Command;
+class PipeCommand : public Command {
+    // TODO: Add your data members
+public:
+    PipeCommand(const char* cmd_line);
+    virtual ~PipeCommand() {}
+    void execute() override;
+};
+
+class Command;
+class RedirectionCommand : public Command {
+    // TODO: Add your data members
+public:
+    explicit RedirectionCommand(const char* cmd_line);
+    virtual ~RedirectionCommand() {}
+    void execute() override;
+    //void prepare() override;
+    //void cleanup() override;
+};
+
+class ChangeDirCommand : public BuiltInCommand {
+public:
+// TODO: Add your data members public:
+    ChangeDirCommand(const char* cmd_line);
+    virtual ~ChangeDirCommand() {}
+    void execute() override;
+};
+
+class GetCurrDirCommand : public BuiltInCommand {
+public:
+    GetCurrDirCommand(const char* cmd_line);
+    virtual ~GetCurrDirCommand() {}
+    void execute() override;
+};
+
+class ShowPidCommand : public BuiltInCommand {
+public:
+    ShowPidCommand(const char* cmd_line);
+    virtual ~ShowPidCommand() {}
+    void execute() override;
+};
+
+class ChPromptCommand : public BuiltInCommand {
+public:
+    ChPromptCommand(const char* cmd_line);
+    virtual ~ChPromptCommand() {}
+    void execute() override;
+};
+
+
+class QuitCommand : public BuiltInCommand {
+// TODO: Add your data members
+public:
+    QuitCommand(const char* cmd_line);
+    virtual ~QuitCommand() {}
+    void execute() override;
+};
+
+
+class JobsList {
+public:
+    class JobEntry {
+    public:
+        int pid;
+        int job_id;
+        time_t creation_time;
+        Command* command;
+        bool is_stopped;
+
+        JobEntry() = default;
+
+        JobEntry(int job_id,Command* command, bool is_stopped);
+        int getTimeDiff();
+    };
+
+    // TODO: Add your data members
+public:
+    std::vector<JobEntry> jobs_list;
+
+    JobsList();
+    ~JobsList() = default;
+    void addJob(int job_pid, Command* cmd, bool isStopped = false);
+    void printJobsList();
+    void killAllJobs();
+    void removeFinishedJobs();
+    JobEntry * getJobById(int jobId);
+    void removeJobById(int jobId);
+    JobEntry * getLastJob(int* lastJobId);
+    JobEntry *getLastStoppedJob(int *jobId);
+    // TODO: Add extra methods or modify exisitng ones as needed
+    void printKilledJobs();
+};
+
+class JobsCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    JobsCommand(const char* cmd_line/*, JobsList* jobs*/);
+    virtual ~JobsCommand() {}
+    void execute() override;
+};
+
+class ForegroundCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    ForegroundCommand(const char* cmd_line/*, JobsList* jobs*/);
+    virtual ~ForegroundCommand() {}
+    void execute() override;
+};
+
+class BackgroundCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    BackgroundCommand(const char* cmd_line/*, JobsList* jobs*/);
+    virtual ~BackgroundCommand() {}
+    void execute() override;
+};
+
+class TimeoutCommand : public BuiltInCommand {
+/* Bonus */
+// TODO: Add your data members
+public:
+    explicit TimeoutCommand(const char* cmd_line);
+    virtual ~TimeoutCommand() {}
+    void execute() override;
+};
+
+class ChmodCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    ChmodCommand(const char* cmd_line);
+    virtual ~ChmodCommand() {}
+    void execute() override;
+};
+
+class GetFileTypeCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    GetFileTypeCommand(const char* cmd_line);
+    virtual ~GetFileTypeCommand() {}
+    void execute() override;
+};
+
+class SetcoreCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    SetcoreCommand(const char* cmd_line);
+    virtual ~SetcoreCommand() {}
+    void execute() override;
+};
+
+class KillCommand : public BuiltInCommand {
+    // TODO: Add your data members
+public:
+    KillCommand(const char* cmd_line);
+    virtual ~KillCommand() {}
+    void execute() override;
+};
+class JobsList;
+class SmallShell {
+private:
+    // TODO: Add your data members
+    SmallShell();
+public:
+    char prompt[COMMAND_LINE_MAX_CHARACTERS];
+    int smash_pid;
+    char* last_pwd;
+    //std::string last_pwd;
+    JobsList* jobs_list;
+    Command* fg_command;
+    int fg_pid;
+
+    Command *CreateCommand(const char* cmd_line);
+    SmallShell(SmallShell const&)      = delete; // disable copy ctor
+    void operator=(SmallShell const&)  = delete; // disable = operator
+    static SmallShell& getInstance() // make SmallShell singleton
+    {
+        static SmallShell instance; // Guaranteed to be destroyed.
+        // Instantiated on first use.
+        return instance;
+    }
+    ~SmallShell();
+    void executeCommand(const char* cmd_line);
+    // TODO: add extra methods as needed
+
+    pid_t getShellPid();
+    void changePrompt(const char* new_prompt);
+
+};
+
+#endif //SMASH_COMMAND_H_
