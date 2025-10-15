@@ -32,6 +32,6 @@ Includes error handling via perror() with clean, consistent output formatting
 
 Supports an optional timeout feature ⏳ that kills long-running processes automatically
 
-# 🧠 Concepts Used
+🧠 **Concepts Used**
 
 Processes • Signals • System Calls • Job Control • Inter-Process Communication • Error Handling • Linux API • Low-Level Programming
